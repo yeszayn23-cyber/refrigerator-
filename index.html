@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 Walls — Fridge Lock</title>
+  <style>
+    :root {
+      --fridge-main: #b7b578;
+      --fridge-light: #cfc993;
+      --fridge-dark: #7d7948;
+      --fridge-shadow: #4c4928;
+      --paper-bg: #f1ead6;
+      --ink: #1d1b15;
+      --muted: #5b5642;
+      --accent: #8f3b2b;
+      --ok: #2f6b48;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--ink);
+      background-color: var(--fridge-main);
+      background-image:
+        radial-gradient(circle at 20% 18%, rgba(255, 252, 224, 0.28), transparent 42%),
+        radial-gradient(circle at 82% 76%, rgba(62, 58, 28, 0.28), transparent 48%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.03) 0px,
+          rgba(255, 255, 255, 0.03) 2px,
+          transparent 2px,
+          transparent 7px
+        ),
+        linear-gradient(155deg, var(--fridge-light) 0%, var(--fridge-main) 52%, var(--fridge-dark) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* لمسات خدوش واهتراء خفيفة على خلفية الثلاجة */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(12deg, transparent 48%, rgba(45, 42, 20, 0.16) 49%, transparent 50%),
+        linear-gradient(-24deg, transparent 70%, rgba(45, 42, 20, 0.12) 71%, transparent 72%),
+        radial-gradient(rgba(45, 42, 20, 0.14) 1px, transparent 0);
+      background-size: 260px 180px, 320px 220px, 26px 26px;
+      opacity: 0.75;
+    }
+
+    .scene {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      perspective: 1400px;
+      z-index: 1;
+    }
+
+    .fridge-panel {
+      position: relative;
+      background: linear-gradient(180deg, rgba(241, 234, 214, 0.92), rgba(226, 217, 190, 0.94));
+      border: 3px solid var(--fridge-shadow);
+      border-radius: 14px;
+      padding: 24px 20px;
+      box-shadow:
+        0 20px 45px rgba(24, 22, 10, 0.42),
+        inset 0 2px 0 rgba(255, 255, 255, 0.55);
+      transform-origin: left center;
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.85s ease;
+    }
+
+    .scene.unlocked .fridge-panel {
+      transform: rotateY(-78deg) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .fridge-handle {
+      position: absolute;
+      left: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 120px;
+      border-radius: 8px 0 0 8px;
+      background: linear-gradient(90deg, #68655c, #b7b3a6, #57544c);
+      border: 2px solid var(--fridge-shadow);
+      box-shadow: -4px 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .header {
+      text-align: center;
+      border-bottom: 2px dashed rgba(76, 73, 40, 0.35);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--fridge-shadow);
+      background: rgba(183, 181, 120, 0.35);
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 19px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .display-box {
+      background: #1c1d17;
+      color: #e8e2be;
+      border: 2px solid var(--fridge-shadow);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+      text-align: center;
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .code-readout {
+      direction: ltr;
+      font-size: 28px;
+      letter-spacing: 10px;
+      min-height: 36px;
+      color: #f6e79c;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 12px;
+      min-height: 18px;
+      color: #c8c2a0;
+    }
+
+    .status.error {
+      color: #ff8a75;
+    }
+
+    .status.success {
+      color: #8ee6a8;
+    }
+
+    .keypad {
+      direction: ltr;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 2px solid var(--fridge-shadow);
+      border-radius: 8px;
+      transition: transform 0.08s ease, background-color 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .key-btn {
+      padding: 14px 0;
+      font-size: 20px;
+      font-weight: bold;
+      background: var(--paper-bg);
+      color: var(--ink);
+      box-shadow: 0 3px 0 var(--fridge-shadow);
+    }
+
+    .key-btn:hover {
+      background: #fffcf2;
+    }
+
+    .actions {
+      direction: ltr;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-clear {
+      padding: 11px;
+      font-size: 14px;
+      background: #d8cdb0;
+      color: var(--ink);
+    }
+
+    .btn-unlock {
+      padding: 11px;
+      font-size: 14px;
+      font-weight: bold;
+      background: var(--fridge-dark);
+      color: #fffdf5;
+    }
+
+    /* داخل الثلاجة بعد الفتح */
+    .inside-view {
+      display: none;
+      background: linear-gradient(180deg, #fff5d6 0%, #f3e2b3 65%, #dfc78c 100%);
+      border: 3px solid var(--fridge-shadow);
+      border-radius: 14px;
+      padding: 24px 20px;
+      box-shadow:
+        0 20px 45px rgba(24, 22, 10, 0.45),
+        0 0 35px rgba(255, 226, 145, 0.45);
+      animation: fadeInFridge 0.7s ease forwards;
+    }
+
+    .scene.unlocked .inside-view {
+      display: block;
+    }
+
+    @keyframes fadeInFridge {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .shelf-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .milk-carton {
+      margin: 0 auto 20px;
+      width: 210px;
+      background: linear-gradient(160deg, #faf6ea 0%, #e7dec6 100%);
+      border: 2px solid #5c533c;
+      border-radius: 6px 6px 10px 10px;
+      box-shadow: 0 12px 24px rgba(58, 48, 22, 0.25);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .milk-top {
+      background: #c8bfa6;
+      height: 22px;
+      border-bottom: 2px solid #5c533c;
+      clip-path: polygon(8% 0%, 92% 0%, 100% 100%, 0% 100%);
+    }
+
+    .milk-body {
+      padding: 16px 14px 18px;
+      text-align: center;
+    }
+
+    .expired-stamp {
+      display: inline-block;
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      transform: rotate(-5deg);
+      margin-bottom: 12px;
+      background: rgba(143, 59, 43, 0.08);
+    }
+
+    .milk-title {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .secret-code {
+      direction: ltr;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px dashed #6b6147;
+      padding: 8px 6px;
+      border-radius: 6px;
+    }
+
+    .btn-reset {
+      width: 100%;
+      padding: 11px;
+      font-size: 13px;
+      background: var(--fridge-shadow);
+      color: #fffdf5;
+    }
+  </style>
+</head>
+<body>
+  <main class="scene" id="scene">
+    <!-- واجهة قفل الثلاجة -->
+    <section class="fridge-panel" aria-label="قفل الثلاجة">
+      <div class="fridge-handle" aria-hidden="true"></div>
+
+      <header class="header">
+        <div class="tag">404 WALLS // REFRIGERATOR</div>
+        <h1>أدخل رمز فتح الثلاجة</h1>
+        <p class="subtitle">اكتب الرمز المكون من 5 أرقام لفتح الباب</p>
+      </header>
+
+      <div class="display-box">
+        <div class="code-readout" id="readout">-----</div>
+        <div class="status" id="status">في انتظار الإدخال...</div>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button type="button" class="key-btn" data-digit="1">1</button>
+        <button type="button" class="key-btn" data-digit="2">2</button>
+        <button type="button" class="key-btn" data-digit="3">3</button>
+        <button type="button" class="key-btn" data-digit="4">4</button>
+        <button type="button" class="key-btn" data-digit="5">5</button>
+        <button type="button" class="key-btn" data-digit="6">6</button>
+        <button type="button" class="key-btn" data-digit="7">7</button>
+        <button type="button" class="key-btn" data-digit="8">8</button>
+        <button type="button" class="key-btn" data-digit="9">9</button>
+        <button type="button" class="key-btn" data-digit="0" style="grid-column: 2;">0</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-clear" id="clearBtn">مسح</button>
+        <button type="button" class="btn-unlock" id="unlockBtn">فتح</button>
+      </div>
+    </section>
+
+    <!-- محتوى الثلاجة بعد فتحها -->
+    <section class="inside-view" aria-label="داخل الثلاجة">
+      <p class="shelf-label">الرف الداخلي مضاء — تم العثور على غرض في الخلف</p>
+
+      <div class="milk-carton">
+        <div class="milk-top"></div>
+        <div class="milk-body">
+          <div class="expired-stamp">EXPIRED</div>
+          <div class="milk-title">علبة حليب منتهية الصلاحية</div>
+          <div class="secret-code">2-18-5-1-4</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-reset" id="resetBtn">إغلاق الثلاجة</button>
+    </section>
+  </main>
+
+  <script>
+    const CORRECT_CODE = "36952";
+    const MAX_LEN = CORRECT_CODE.length;
+
+    let entered = "";
+
+    const scene = document.getElementById("scene");
+    const readout = document.getElementById("readout");
+    const statusEl = document.getElementById("status");
+    const keypad = document.getElementById("keypad");
+    const clearBtn = document.getElementById("clearBtn");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function updateDisplay(message = "في انتظار الإدخال...", type = "") {
+      readout.textContent = entered.padEnd(MAX_LEN, "-");
+      statusEl.textContent = message;
+      statusEl.className = "status" + (type ? ` ${type}` : "");
+    }
+
+    function checkCode() {
+      if (entered === CORRECT_CODE) {
+        updateDisplay("تم فتح الثلاجة", "success");
+        setTimeout(() => {
+          scene.classList.add("unlocked");
+        }, 260);
+      } else {
+        updateDisplay("الرمز غير صحيح، حاول مجدداً", "error");
+        entered = "";
+        setTimeout(() => {
+          if (!scene.classList.contains("unlocked")) {
+            updateDisplay("في انتظار الإدخال...");
+          }
+        }, 1200);
+      }
+    }
+
+    keypad.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-digit]");
+      if (!btn || entered.length >= MAX_LEN) return;
+      entered += btn.dataset.digit;
+      updateDisplay("جاري إدخال الرمز...");
+      if (entered.length === MAX_LEN) {
+        checkCode();
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      entered = "";
+      updateDisplay("تم المسح");
+    });
+
+    unlockBtn.addEventListener("click", () => {
+      checkCode();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      entered = "";
+      scene.classList.remove("unlocked");
+      updateDisplay("في انتظار الإدخال...");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (scene.classList.contains("unlocked")) return;
+      if (/^[0-9]$/.test(e.key) && entered.length < MAX_LEN) {
+        entered += e.key;
+        updateDisplay("جاري إدخال الرمز...");
+        if (entered.length === MAX_LEN) checkCode();
+      } else if (e.key === "Backspace") {
+        entered = entered.slice(0, -1);
+        updateDisplay("في انتظار الإدخال...");
+      } else if (e.key === "Enter") {
+        checkCode();
+      }
+    });
+  </script>
+</body>
+</html>
